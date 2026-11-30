@@ -23,11 +23,13 @@ DOCKER_COMPOSE = docker compose --env-file .env
 .PHONY: start-excalidraw stop-excalidraw update-excalidraw logs-excalidraw
 .PHONY: start-flaresolverr stop-flaresolverr update-flaresolverr logs-flaresolverr
 .PHONY: start-grafana stop-grafana update-grafana logs-grafana
+.PHONY: start-homebox stop-homebox update-homebox logs-homebox
 .PHONY: start-homepage stop-homepage update-homepage logs-homepage
 .PHONY: start-immich stop-immich update-immich logs-immich
 .PHONY: start-influxdb stop-influxdb update-influxdb logs-influxdb
 .PHONY: start-it-tools stop-it-tools update-it-tools logs-it-tools
 .PHONY: start-jellyfin stop-jellyfin update-jellyfin logs-jellyfin
+.PHONY: start-lanjut stop-lanjut update-lanjut logs-lanjut
 .PHONY: start-listmonk stop-listmonk update-listmonk logs-listmonk
 .PHONY: start-mariadb stop-mariadb update-mariadb logs-mariadb
 .PHONY: start-meilisearch stop-meilisearch update-meilisearch logs-meilisearch
@@ -86,8 +88,8 @@ help:
 	@echo ""
 	@echo "Available services (A-Z):"
 	@echo "  actual-budget, adguard-home, affine, authentik, bazarr, bento-pdf, beszel, blesta, bugsink,"
-	@echo "  changedetection, docuseal, erpnext, excalidraw, flaresolverr, grafana, homepage, immich,"
-	@echo "  influxdb, it-tools, jellyfin, listmonk,"
+	@echo "  changedetection, docuseal, erpnext, excalidraw, flaresolverr, grafana, homebox, homepage,"
+	@echo "  immich, influxdb, it-tools, jellyfin, lanjut, listmonk,"
 	@echo "  mariadb, meilisearch, mikrotik, mongodb, n8n, navidrome, netdata, nextcloud, ollama, onlyoffice,"
 	@echo "  open-webui, openspeedtest, openwrt, portainer, postgres, prowlarr, qbittorrent, radarr,"
 	@echo "  serpbear, smokeping, socks5, sonarr, stirling-pdf, traefik, trek, uptime-kuma, vaultwarden,"
@@ -125,11 +127,13 @@ start-all: network
 	$(DOCKER_COMPOSE) -f docker/excalidraw/docker-compose.yml up -d
 	$(DOCKER_COMPOSE) -f docker/flaresolverr/docker-compose.yml up -d
 	$(DOCKER_COMPOSE) -f docker/grafana/docker-compose.yml up -d
+	$(DOCKER_COMPOSE) -f docker/homebox/docker-compose.yml up -d
 	$(DOCKER_COMPOSE) -f docker/homepage/docker-compose.yml up -d
 	$(DOCKER_COMPOSE) -f docker/immich/docker-compose.yml up -d
 	$(DOCKER_COMPOSE) -f docker/influxdb/docker-compose.yml up -d
 	$(DOCKER_COMPOSE) -f docker/it-tools/docker-compose.yml up -d
 	$(DOCKER_COMPOSE) -f docker/jellyfin/docker-compose.yml up -d
+	$(DOCKER_COMPOSE) -f docker/lanjut/docker-compose.yml up -d
 	$(DOCKER_COMPOSE) -f docker/listmonk/docker-compose.yml up -d
 	$(DOCKER_COMPOSE) -f docker/mariadb/docker-compose.yml up -d
 	$(DOCKER_COMPOSE) -f docker/meilisearch/docker-compose.yml up -d
@@ -183,11 +187,13 @@ stop-all:
 	$(DOCKER_COMPOSE) -f docker/excalidraw/docker-compose.yml down
 	$(DOCKER_COMPOSE) -f docker/flaresolverr/docker-compose.yml down
 	$(DOCKER_COMPOSE) -f docker/grafana/docker-compose.yml down
+	$(DOCKER_COMPOSE) -f docker/homebox/docker-compose.yml down
 	$(DOCKER_COMPOSE) -f docker/homepage/docker-compose.yml down
 	$(DOCKER_COMPOSE) -f docker/immich/docker-compose.yml down
 	$(DOCKER_COMPOSE) -f docker/influxdb/docker-compose.yml down
 	$(DOCKER_COMPOSE) -f docker/it-tools/docker-compose.yml down
 	$(DOCKER_COMPOSE) -f docker/jellyfin/docker-compose.yml down
+	$(DOCKER_COMPOSE) -f docker/lanjut/docker-compose.yml down
 	$(DOCKER_COMPOSE) -f docker/listmonk/docker-compose.yml down
 	$(DOCKER_COMPOSE) -f docker/mariadb/docker-compose.yml down
 	$(DOCKER_COMPOSE) -f docker/meilisearch/docker-compose.yml down
@@ -230,6 +236,11 @@ update-all: network
 		if [ -f "$$compose_file" ]; then \
 			if docker compose --env-file .env -f "$$compose_file" ps -q 2>/dev/null | grep -q .; then \
 				echo "Updating $$compose_file..."; \
+				if [ "$$compose_file" = docker/lanjut/docker-compose.yml ]; then \
+					docker compose --env-file .env -f "$$compose_file" build --pull || exit $$?; \
+					docker compose --env-file .env -f "$$compose_file" up -d || exit $$?; \
+					continue; \
+				fi; \
 				docker compose --env-file .env -f "$$compose_file" pull; \
 				docker compose --env-file .env -f "$$compose_file" up -d; \
 			fi; \
@@ -481,6 +492,22 @@ logs-grafana:
 	$(DOCKER_COMPOSE) -f docker/grafana/docker-compose.yml logs -f
 
 # ================================
+# Homebox
+# ================================
+start-homebox: network
+	$(DOCKER_COMPOSE) -f docker/homebox/docker-compose.yml up -d
+
+stop-homebox:
+	$(DOCKER_COMPOSE) -f docker/homebox/docker-compose.yml down
+
+update-homebox: network
+	$(DOCKER_COMPOSE) -f docker/homebox/docker-compose.yml pull
+	$(DOCKER_COMPOSE) -f docker/homebox/docker-compose.yml up -d
+
+logs-homebox:
+	$(DOCKER_COMPOSE) -f docker/homebox/docker-compose.yml logs -f
+
+# ================================
 # Homepage
 # ================================
 start-homepage: network
@@ -571,6 +598,22 @@ update-jellyfin: network
 
 logs-jellyfin:
 	$(DOCKER_COMPOSE) -f docker/jellyfin/docker-compose.yml logs -f
+
+# ================================
+# Lanjut
+# ================================
+start-lanjut: network
+	$(DOCKER_COMPOSE) -f docker/lanjut/docker-compose.yml up -d
+
+stop-lanjut:
+	$(DOCKER_COMPOSE) -f docker/lanjut/docker-compose.yml down
+
+update-lanjut: network
+	$(DOCKER_COMPOSE) -f docker/lanjut/docker-compose.yml build --pull
+	$(DOCKER_COMPOSE) -f docker/lanjut/docker-compose.yml up -d
+
+logs-lanjut:
+	$(DOCKER_COMPOSE) -f docker/lanjut/docker-compose.yml logs -f
 
 # ================================
 # Listmonk

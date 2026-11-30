@@ -1,0 +1,34 @@
+services:
+  lanjut:
+    build:
+      context: .
+      args:
+        LANJUT_VERSION: ${LANJUT_VERSION:-v1.8.2}
+    container_name: lanjut
+    restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    networks:
+      - homelab
+    labels:
+      - "traefik.enable=true"
+      - "traefik.http.routers.lanjut.rule=Host(`lanjut.${TRAEFIK_DOMAIN:-yourdomain.com}`)"
+      - "traefik.http.routers.lanjut.entrypoints=websecure"
+      - "traefik.http.routers.lanjut.tls=true"
+      - "traefik.http.routers.lanjut.middlewares=secure-headers@docker"
+      - "traefik.http.routers.lanjut.service=lanjut-svc"
+      - "traefik.http.routers.lanjut-local.rule=Host(`lanjut.${LOCAL_DOMAIN:-home.arpa}`)"
+      - "traefik.http.routers.lanjut-local.entrypoints=websecure"
+      - "traefik.http.routers.lanjut-local.tls=true"
+      - "traefik.http.routers.lanjut-local.middlewares=secure-headers@docker"
+      - "traefik.http.routers.lanjut-local.service=lanjut-svc"
+      - "traefik.http.services.lanjut-svc.loadbalancer.server.port=80"
+    deploy:
+      resources:
+        limits:
+          cpus: "${LANJUT_CPU_LIMIT:-0.5}"
+          memory: ${LANJUT_MEMORY_LIMIT:-128M}
+
+networks:
+  homelab:
+    external: true

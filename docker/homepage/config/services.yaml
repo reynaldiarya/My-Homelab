@@ -136,6 +136,10 @@
         icon: sh-affine.png
         href: "{{HOMEPAGE_VAR_AFFINE_URL}}"
         description: Knowledge Base & Whiteboard
+    - Lanjut:
+        icon: mdi-file-document-outline
+        href: "{{HOMEPAGE_VAR_LANJUT_URL}}"
+        description: Résumé Builder
 
 # Media Group
 - Media:
@@ -188,6 +192,10 @@
         icon: sh-authentik.png
         href: "{{HOMEPAGE_VAR_AUTHENTIK_URL}}"
         description: Identity & SSO Provider
+    - Homebox:
+        icon: sh-homebox.png
+        href: "{{HOMEPAGE_VAR_HOMEBOX_URL}}"
+        description: Home Inventory
 
 # Marketing
 - Marketing:
